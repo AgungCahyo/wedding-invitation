@@ -1,4 +1,11 @@
 /**
  * Admin panel types.
  */
-export type AdminTab = "guest-links" | "rsvp" | "wishes" | "photos" | "settings" | "wa";
+export type AdminTab =
+  | "guest-links"
+  | "rsvp"
+  | "wishes"
+  | "photos"
+  | "rundown"
+  | "settings"
+  | "wa";

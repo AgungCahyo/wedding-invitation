@@ -14,6 +14,7 @@
 import "server-only";
 
 import { invitation } from "@/src/data/invitation";
+import { COUPLE_SHORT } from "@/src/data/couple";
 import {
   buildCalendarEvent,
   getWeddingCalendarEvent,
@@ -30,7 +31,7 @@ interface EventDefinition extends PublicEvent {
 
 const { akad } = invitation.events;
 const { groom, bride } = invitation.couple;
-const coupleShort = `${groom.name.split(" ")[0]} & ${bride.name.split(" ")[2]}`;
+const coupleShort = COUPLE_SHORT;
 
 /** First HH:MM … last HH:MM of a time string, or null when no clock time is given yet. */
 function timeRangeOf(time: string): string | null {

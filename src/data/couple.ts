@@ -1,7 +1,6 @@
 /**
  * Couple display-name helpers derived from invitation.ts.
- * Not yet adopted by callers (they still split names inline).
- * Keep resulting strings identical if/when this module is wired in.
+ * Single source for display names. Strings must stay identical to the old inline splits.
  */
 
 import { invitation } from "./invitation";

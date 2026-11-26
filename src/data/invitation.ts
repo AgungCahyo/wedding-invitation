@@ -15,7 +15,7 @@ export const invitation = {
   },
 
   cover: {
-    image: image("/images/tanpabg/bride.png"),
+    image: image("/images/tanpabg/2.png"),
     label: "THE WEDDING OF",
   },
 

@@ -8,6 +8,7 @@ import { GuestLinkGenerator } from "./guests/GuestLinkGenerator";
 import { RSVPManagement } from "./rsvp/RSVPManagement";
 import { WishesManagement } from "./wishes/WishesManagement";
 import { PhotoManagement } from "./photos/PhotoManagement";
+import { RundownManagement } from "./rundown/RundownManagement";
 import type { AdminTab } from "@/src/types/admin";
 
 export function AdminDashboard() {
@@ -24,6 +25,8 @@ export function AdminDashboard() {
         <RSVPManagement />
       ) : activeTab === "photos" ? (
         <PhotoManagement />
+      ) : activeTab === "rundown" ? (
+        <RundownManagement />
       ) : (
         <WishesManagement />
       )}

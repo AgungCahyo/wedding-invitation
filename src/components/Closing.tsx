@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { invitation } from "@/src/data/invitation";
 import { CornerFrame } from "@/src/components/ui/CornerFrame";
 import { easeOut, fadeUp, scaleIn, viewportOnce } from "@/src/lib/motion";
@@ -8,8 +9,8 @@ import { easeOut, fadeUp, scaleIn, viewportOnce } from "@/src/lib/motion";
 export function Closing() {
   const { closing, couple } = invitation;
   const monogram = `${couple.bride.name.charAt(10)}${couple.groom.name.charAt(0)}`;
-  const brideShort = couple.bride.name.split(" ")[2];
-  const groomShort = couple.groom.name.split(" ")[0];
+  const brideShort = brideNickname;
+  const groomShort = groomFirstName;
 
   return (
     <section

@@ -1,4 +1,5 @@
 import React from "react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -33,9 +34,8 @@ export async function renderInvitationOg(guestParam?: string) {
   const showGuest = Boolean(guestName && guestName.toLowerCase() !== "tamu");
   const theme = themes[defaultTheme];
 
-  const { groom, bride } = invitation.couple;
-  const brideShort = bride.name.split(" ")[2];
-  const groomShort = groom.name.split(" ")[0];
+  const brideShort = brideNickname;
+  const groomShort = groomFirstName;
 
   const [maellenFont, bodyFont] = await Promise.all([
     loadFont("Maellen-e9j06.otf"),

@@ -9,7 +9,7 @@
  */
 import "server-only";
 
-import { invitation } from "@/src/data/invitation";
+import { COUPLE_SHORT } from "@/src/data/couple";
 import { getVisibleEvents } from "@/src/server/events";
 import { buildGuestSegment } from "@/src/lib/guest-token";
 import { toGuestCategory } from "@/src/lib/guest-category";
@@ -24,8 +24,7 @@ export interface WaGuest {
   wa_message?: string | null;
 }
 
-const { groom, bride } = invitation.couple;
-const coupleShort = `${groom.name.split(" ")[0]} & ${bride.name.split(" ")[2]}`;
+const coupleShort = COUPLE_SHORT;
 
 export const DEFAULT_TEMPLATE = [
   "Assalamu'alaikum Wr. Wb.",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, startTransition } from "react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { motion } from "motion/react";
 import {
   Camera,
@@ -30,9 +31,9 @@ import { PHOTOBOOTH_LAST_SEND_KEY } from "@/src/constants/storage-keys";
 import { sleep } from "@/src/lib/sleep";
 import { getErrorMessage } from "@/src/lib/errors";
 
-const { couple, wedding } = invitation;
+const { wedding } = invitation;
 const FRAME_INFO: FrameInfo = {
-  names: `${couple.bride.name.split(" ")[2]} & ${couple.groom.name.split(" ")[0]}`,
+  names: `${brideNickname} & ${groomFirstName}`,
   date: wedding.displayDate,
 };
 
@@ -452,7 +453,7 @@ export function PhotoBoothModal({
       {/* stage */}
       <div className="flex-1 min-h-0 flex items-center justify-center px-4">
         <div
-          className="relative overflow-hidden bg-black ring-[6px] ring-[var(--bg-elevated)] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.35)] outline outline-1 outline-[var(--border)] outline-offset-[6px]"
+          className="relative overflow-hidden bg-black ring-[6px] ring-[var(--bg-elevated)] shadow-[0_18px_44px_-18px_rgba(0,0,0,0.35)] outline-1 outline-[var(--border)] outline-offset-[6px]"
           style={{
             aspectRatio: "3 / 4",
             width: `min(100%, calc((100dvh - ${result && isSupabaseConfigured ? 410 : 290}px) * 0.75))`,

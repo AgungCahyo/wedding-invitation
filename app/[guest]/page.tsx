@@ -9,12 +9,21 @@ import { splitGuestSegment } from "@/src/lib/guest-token";
 import { InvitationShell } from "@/src/components/invitation/InvitationShell";
 import { InvitationSections } from "@/src/components/invitation/InvitationSections";
 
+/** Malformed %-sequences in the URL must not crash the page. */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export default function GuestInvitation() {
   const params = useParams();
   // URL segment is "<encoded-name>~<token>" (token optional on legacy links).
   const rawSegment = typeof params?.guest === "string" ? params.guest : "";
   const { slug: nameSlug } = splitGuestSegment(rawSegment);
-  const guestParam = nameSlug ? decodeURIComponent(nameSlug) : "";
+  const guestParam = nameSlug ? safeDecode(nameSlug) : "";
   const guestName = guestParam || "Tamu"; // fallback if no name supplied
 
   const [guestTouch, setGuestTouch] = useState<GuestLinkRecord | null>(null);

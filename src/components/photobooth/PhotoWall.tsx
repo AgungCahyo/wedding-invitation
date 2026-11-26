@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { AnimatePresence, motion } from "motion/react";
 import { Camera, Maximize2 } from "lucide-react";
 import { invitation } from "@/src/data/invitation";
@@ -18,8 +19,8 @@ const POLL_MS = 20000; // safety net if realtime drops
 const FOLLOW_HOLD_MS = 8000; // pause the auto-follow after the guest scrolls by hand
 const IDLE_MS = 3000; // hide cursor + controls on the venue screen
 
-const { couple, wedding, maker } = invitation;
-const NAMES = `${couple.bride.name.split(" ")[2]} & ${couple.groom.name.split(" ")[0]}`;
+const { wedding, maker } = invitation;
+const NAMES = `${brideNickname} & ${groomFirstName}`;
 
 const byNewest = (a: PhotoRecord, b: PhotoRecord) =>
   b.created_at.localeCompare(a.created_at);
@@ -239,11 +240,11 @@ export function PhotoWall() {
               </p>
 
               <h1 className="font-maellen text-[clamp(3.2rem,5.4vw,8rem)] leading-[1.02] mt-[2vh] text-[var(--text-primary)]">
-                {couple.bride.name.split(" ")[2]}
+                {brideNickname}
                 <span className="block text-[0.55em] leading-none text-[var(--accent)] my-[0.5vh]">
                   &amp;
                 </span>
-                {couple.groom.name.split(" ")[0]}
+                {groomFirstName}
               </h1>
 
               <div className="mt-[3vh] flex items-center gap-4 justify-center lg:justify-start">

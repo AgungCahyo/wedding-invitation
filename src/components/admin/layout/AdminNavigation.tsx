@@ -5,6 +5,7 @@ const TABS = [
   { id: "rsvp", label: "Rekap RSVP" },
   { id: "wishes", label: "Ucapan" },
   { id: "photos", label: "Foto" },
+  { id: "rundown", label: "Rundown Acara" },
 ] as const satisfies ReadonlyArray<{ id: AdminTab; label: string }>;
 
 export function AdminNavigation({

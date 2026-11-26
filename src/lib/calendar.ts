@@ -8,6 +8,7 @@
  */
 
 import { invitation } from "@/src/data/invitation";
+import { COUPLE_SHORT } from "@/src/data/couple";
 
 export interface CalendarEventInput {
   /** Event title, e.g. "Akad Nikah — Agung & Ayu" */
@@ -106,7 +107,7 @@ export function getWeddingCalendarEvent(): CalendarEvent {
   const endTime = receptionTimes[receptionTimes.length - 1];
 
   return buildCalendarEvent({
-    title: `Pernikahan ${groom.name.split(" ")[0]} & ${bride.name.split(" ")[2]}`,
+    title: `Pernikahan ${COUPLE_SHORT}`,
     description: `Pernikahan ${groom.name} & ${bride.name}.\nAkad: ${akad.time}\nResepsi: ${reception.time}\nLokasi: ${fullLocation}`,
     location: fullLocation,
     dateISO: invitation.wedding.date,

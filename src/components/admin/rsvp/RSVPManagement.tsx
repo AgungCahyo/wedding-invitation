@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, startTransition } from "react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { Download, RefreshCw, AlertCircle } from "lucide-react";
-import { invitation } from "@/src/data/invitation";
 import {
   fetchRSVPResponses,
   getRSVPStats,
@@ -79,7 +79,7 @@ export function RSVPManagement() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `rsvp-${invitation.couple.groom.name.split(" ")[0].toLowerCase()}-${invitation.couple.bride.name.split(" ")[2].toLowerCase()}.csv`;
+    link.download = `rsvp-${groomFirstName.toLowerCase()}-${brideNickname.toLowerCase()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

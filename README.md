@@ -71,7 +71,7 @@ Names only — copy `.env.example`. Details for WhatsApp: [docs/WHATSAPP.md](doc
 
 ## Database (Supabase)
 
-Migrations in `supabase/migrations/` (`004`–`013`). Tables used in code:
+Migrations in `supabase/migrations/` (`004`–`015`). Tables used in code:
 
 - `guest_links` — personalized invitation links (category, side, WA fields)
 - `rsvp_guests` — attendance + event responses
@@ -79,6 +79,7 @@ Migrations in `supabase/migrations/` (`004`–`013`). Tables used in code:
 - `photobooth_photos` — PhotoBooth uploads
 - `game_scores` — CatchTheLove scores
 - `app_settings` — key-value (e.g. PhotoBooth auto-approve)
+- `rundown_items` — admin-managed event rundown, two sessions: groom/bride (014–015)
 
 PhotoBooth settings live in `app_settings`, not a separate `photos` table. RLS is intended to protect guest data; admin routes use the service role. Baseline migrations `001`–`003` are not in git — confirm policies in the Supabase dashboard.
 

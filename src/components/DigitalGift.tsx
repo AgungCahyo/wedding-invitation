@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
+import { groomFirstName, brideNickname } from "@/src/data/couple";
 import { useMemo, useState } from "react";
 import { invitation } from "@/src/data/invitation";
 import { SectionHeader } from "@/src/components/ui/SectionHeader";
@@ -8,11 +9,11 @@ import { SectionHeader } from "@/src/components/ui/SectionHeader";
 type Owner = "groom" | "bride";
 
 export function DigitalGift() {
-  const { gift, couple } = invitation;
+  const { gift } = invitation;
 
   const owners: { id: Owner; name: string }[] = [
-    { id: "bride", name: couple.bride.name.split(" ")[2] },
-    { id: "groom", name: couple.groom.name.split(" ")[0] },
+    { id: "bride", name: brideNickname },
+    { id: "groom", name: groomFirstName },
   ];
 
   const [isRevealed, setIsRevealed] = useState(false);

@@ -1,111 +1,21 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, startTransition, type ReactNode } from "react";
-import {
-  Copy,
-  Check,
-  Send,
-  Trash2,
-  Eraser,
-  Loader2,
-  Pencil,
-  MessageCircle,
-  RotateCcw,
-  Star,
-  AlertCircle,
-  ChevronDown,
-  Search,
-} from "lucide-react";
+import { Copy, Check, Send, Eraser, Loader2, AlertCircle, ChevronDown, Search } from "lucide-react";
 import { invitation } from "@/src/data/invitation";
-import {
-  fetchGuestLinks,
-  upsertGuestLinks,
-  updateGuestLinkDetails,
-  deleteGuestLink,
-  setGuestCategory,
-  setGuestSide,
-  type GuestLinkRecord,
-} from "@/src/lib/guest-link-service";
-import {
-  DEFAULT_GUEST_CATEGORY,
-  GUEST_CATEGORIES,
-  GUEST_CATEGORY_LABELS,
-  toGuestCategory,
-  type GuestCategory,
-} from "@/src/lib/guest-category";
-import {
-  GUEST_SIDES,
-  GUEST_SIDE_LABELS,
-  UNSET_SIDE_LABEL,
-  toGuestSide,
-  type GuestSide,
-} from "@/src/lib/guest-side";
-import {
-  EMPTY_FILTERS,
-  WA_KEY_LABELS,
-  buildFacets,
-  groupGuests,
-  hasActiveFilters,
-  matchesFilters,
-  type GroupBy,
-  type GuestFilters,
-  type WaKey,
-} from "./guest-grouping";
-import { formatDate } from "../shared/formatDate";
+import { fetchGuestLinks, upsertGuestLinks, updateGuestLinkDetails, deleteGuestLink, setGuestCategory, setGuestSide, type GuestLinkRecord } from "@/src/lib/guest-link-service";
+import { DEFAULT_GUEST_CATEGORY, GUEST_CATEGORIES, GUEST_CATEGORY_LABELS, toGuestCategory, type GuestCategory } from "@/src/lib/guest-category";
+import { GUEST_SIDES, GUEST_SIDE_LABELS, UNSET_SIDE_LABEL, toGuestSide, type GuestSide } from "@/src/lib/guest-side";
+import { EMPTY_FILTERS, WA_KEY_LABELS, buildFacets, groupGuests, hasActiveFilters, matchesFilters, type GroupBy, type GuestFilters, type WaKey } from "./guest-grouping";
 import type { GeneratedLink, WaGuestRow } from "@/src/types/guest";
 import { buildGuestSegment } from "@/src/lib/guest-token";
 import { adminFetch } from "@/src/lib/admin-fetch";
-import { normalizeIdPhone } from "@/src/lib/phone";
 import { parseGuestLines } from "@/src/lib/guest-input";
 import { getErrorMessage } from "@/src/lib/errors";
+import { Chip } from "./Chip";
+import { GuestRow } from "./GuestRow";
 
 type WaRow = WaGuestRow;
-
-function Chip({
-  active,
-  onClick,
-  count,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  count?: number;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={`px-3 py-1.5 text-xs font-body border transition-colors ${
-        active
-          ? "border-[var(--accent)] text-[var(--text-primary)] bg-[var(--bg-secondary)]"
-          : "border-[var(--border)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]"
-      }`}
-    >
-      {children}
-      {count !== undefined && <span className="ml-1.5 text-[var(--text-tertiary)]">{count}</span>}
-    </button>
-  );
-}
-
-const BADGE_TONES = {
-  ok: "bg-emerald-100 text-emerald-700",
-  warn: "bg-amber-100 text-amber-700",
-  bad: "bg-red-100 text-red-700",
-  accent: "bg-[var(--bg-secondary)] text-[var(--accent)]",
-  muted: "bg-[var(--bg-secondary)] text-[var(--text-tertiary)]",
-} as const;
-
-function Badge({ tone, children }: { tone: keyof typeof BADGE_TONES; children: ReactNode }) {
-  return (
-    <span
-      className={`inline-block px-2 py-0.5 text-[10px] uppercase tracking-wider font-body whitespace-nowrap ${BADGE_TONES[tone]}`}
-    >
-      {children}
-    </span>
-  );
-}
 
 export function GuestLinkGenerator() {
   const [rawInput, setRawInput] = useState("");
@@ -392,23 +302,6 @@ export function GuestLinkGenerator() {
     }
   };
 
-  const handleTogglePersonalize = (slug: string) => {
-    setConfirmDeleteSlug(null);
-    if (expandedSlug === slug) {
-      setExpandedSlug(null);
-      return;
-    }
-    const existing = viewStats[slug];
-    setDraft({
-      relation: existing?.relation ?? "",
-      personal_note: existing?.personal_note ?? "",
-      is_featured: existing?.is_featured ?? false,
-      category: toGuestCategory(existing?.category),
-      side: toGuestSide(existing?.side),
-    });
-    setExpandedSlug(slug);
-  };
-
   const handleSavePersonalize = async (slug: string) => {
     setSavingSlug(slug);
     setNotice(null);
@@ -668,315 +561,6 @@ export function GuestLinkGenerator() {
     } else {
       window.open(`whatsapp://send?${query}`, "_blank", "noopener,noreferrer");
     }
-  };
-
-  const renderRow = (item: GeneratedLink) => {
-    const link = viewStats[item.slug];
-    const wa = waBySlug.get(item.slug);
-    const f = facetsOf(item);
-    const isExpanded = expandedSlug === item.slug;
-    const isSaving = savingSlug === item.slug;
-    const isConfirming = confirmDeleteSlug === item.slug;
-    const isDeleting = deletingSlug === item.slug;
-    const phoneDraft = edits[item.slug]?.phone ?? wa?.phone ?? "";
-    const msgDraft = edits[item.slug]?.msg;
-
-    const meta = [
-      f.side ? GUEST_SIDE_LABELS[f.side] : null,
-      link ? GUEST_CATEGORY_LABELS[f.category] : null,
-      link?.relation || null,
-      wa?.phone || null,
-    ].filter(Boolean);
-
-    return (
-      <div key={item.id}>
-        <div className="px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0 flex-1">
-            <input
-              type="checkbox"
-              aria-label={`Pilih ${item.name}`}
-              checked={selected.has(item.slug)}
-              disabled={wa?.status === "sending"}
-              onChange={() => toggleSelected(item.slug)}
-              className="mt-2 w-4 h-4 accent-[var(--accent)] shrink-0"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-lg leading-tight text-[var(--text-primary)] flex items-center gap-1.5">
-                {link?.is_featured && (
-                  <Star size={13} className="text-[var(--accent)] shrink-0" fill="currentColor" />
-                )}
-                <span className="truncate" title={item.url}>
-                  {item.name}
-                </span>
-              </p>
-              {meta.length > 0 && (
-                <p className="font-body text-xs text-[var(--text-tertiary)] mt-0.5 truncate">
-                  {meta.join(" · ")}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                {f.wa === "sent" ? (
-                  <Badge tone="ok">WA terkirim</Badge>
-                ) : f.wa === "failed" ? (
-                  <Badge tone="bad">WA gagal</Badge>
-                ) : f.wa === "sending" ? (
-                  <Badge tone="warn">Mengirim…</Badge>
-                ) : f.wa === "pending" ? (
-                  <Badge tone="muted">WA belum dikirim</Badge>
-                ) : (
-                  <Badge tone="muted">Tanpa nomor</Badge>
-                )}
-                {f.opened ? (
-                  <Badge tone="accent">
-                    Dibuka{link && link.view_count > 1 ? ` ${link.view_count}x` : ""}
-                    {link?.last_viewed_at ? ` · ${formatDate(link.last_viewed_at)}` : ""}
-                  </Badge>
-                ) : (
-                  <Badge tone="muted">Belum dibuka</Badge>
-                )}
-              </div>
-              {f.wa === "failed" && wa?.error && (
-                <p className="font-body text-xs text-red-700 mt-1.5">{wa.error}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 pl-7 lg:pl-0">
-            <button
-              type="button"
-              onClick={() => handleCopySingle(item.id, item.url)}
-              className={actionBtn}
-              title="Salin link undangan"
-            >
-              {copiedId === item.id ? <Check size={14} /> : <Copy size={14} />}
-              {copiedId === item.id ? "Tersalin" : "Salin"}
-            </button>
-            <button
-              type="button"
-              onClick={() => openWhatsApp(item)}
-              className={`${actionBtn} !text-[var(--accent)] !border-[var(--accent)]`}
-              title="Buka WhatsApp dengan pesan terisi"
-            >
-              <MessageCircle size={14} />
-              WA
-            </button>
-            <button
-              type="button"
-              onClick={() => handleTogglePersonalize(item.slug)}
-              className={`${iconBtn} ${isExpanded ? "!text-[var(--accent)] !border-[var(--accent)]" : ""}`}
-              title="Edit tamu"
-              aria-label="Edit tamu"
-            >
-              <Pencil size={14} />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setExpandedSlug(null);
-                setConfirmDeleteSlug(isConfirming ? null : item.slug);
-              }}
-              disabled={isDeleting}
-              className={`${iconBtn} hover:!text-red-700 hover:!border-red-600/40`}
-              title="Hapus tamu"
-              aria-label="Hapus tamu"
-            >
-              <Trash2 size={14} />
-            </button>
-          </div>
-        </div>
-
-        {isExpanded && (
-          <div className="border-t border-[var(--border-subtle)] px-4 py-5 space-y-5 bg-[var(--bg-secondary)]">
-            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
-              <div>
-                <label className={labelCls}>Nomor WhatsApp</label>
-                <input
-                  type="tel"
-                  inputMode="tel"
-                  value={phoneDraft}
-                  placeholder="08xxxxxxxxxx"
-                  onChange={(e) =>
-                    setEdits((st) => ({ ...st, [item.slug]: { ...st[item.slug], phone: e.target.value } }))
-                  }
-                  onBlur={() => savePhone(item.slug)}
-                  className="input-editorial !py-2"
-                />
-                {phoneDraft && !normalizeIdPhone(phoneDraft) && (
-                  <span className="font-body text-xs text-red-700">Nomor tidak valid</span>
-                )}
-              </div>
-              <div>
-                <label className={labelCls}>Relasi</label>
-                <input
-                  type="text"
-                  value={draft.relation}
-                  onChange={(e) => setDraft((d) => ({ ...d, relation: e.target.value }))}
-                  placeholder='mis. "Sahabat SMA"'
-                  className="input-editorial !py-2"
-                />
-              </div>
-              <div>
-                <label className={labelCls}>Pihak</label>
-                <select
-                  value={draft.side ?? ""}
-                  onChange={(e) => setDraft((d) => ({ ...d, side: toGuestSide(e.target.value) }))}
-                  className="input-editorial !py-2"
-                >
-                  <option value="">{UNSET_SIDE_LABEL}</option>
-                  {GUEST_SIDES.map((x) => (
-                    <option key={x} value={x}>
-                      {GUEST_SIDE_LABELS[x]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className={labelCls}>Kategori (acara yang terlihat)</label>
-                <select
-                  value={draft.category}
-                  onChange={(e) => setDraft((d) => ({ ...d, category: toGuestCategory(e.target.value) }))}
-                  className="input-editorial !py-2"
-                >
-                  {GUEST_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {GUEST_CATEGORY_LABELS[c]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className={labelCls}>Pesan personal (tampil di halaman undangan)</label>
-              <textarea
-                value={draft.personal_note}
-                onChange={(e) => setDraft((d) => ({ ...d, personal_note: e.target.value }))}
-                rows={2}
-                placeholder="Pesan singkat khusus untuk tamu ini."
-                className="input-editorial resize-none !py-2"
-              />
-            </div>
-
-            <label className="flex items-center gap-2 text-sm font-body text-[var(--text-secondary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={draft.is_featured}
-                onChange={(e) => setDraft((d) => ({ ...d, is_featured: e.target.checked }))}
-                className="w-4 h-4 accent-[var(--accent)]"
-              />
-              Tamu istimewa
-            </label>
-
-            <div className="flex items-center gap-5">
-              <button
-                type="button"
-                onClick={() => handleSavePersonalize(item.slug)}
-                disabled={isSaving}
-                className="btn-editorial-filled !w-auto !px-8 !py-3"
-              >
-                {isSaving ? "Menyimpan..." : "Simpan"}
-              </button>
-              <button type="button" onClick={() => setExpandedSlug(null)} className="btn-editorial !text-[var(--text-tertiary)] !border-transparent">
-                Batal
-              </button>
-            </div>
-
-            {wa && (
-              <details className="border-t border-[var(--border)] pt-4">
-                <summary className="cursor-pointer eyebrow">Pesan WhatsApp &amp; status kirim</summary>
-                <p className="font-body text-xs text-[var(--text-tertiary)] mt-3">
-                  Placeholder: {"{nama} {link} {acara} {catatan} {pengantin}"}
-                </p>
-                <textarea
-                  value={msgDraft ?? (wa.wa_message || wa.message)}
-                  onChange={(e) =>
-                    setEdits((st) => ({ ...st, [item.slug]: { ...st[item.slug], msg: e.target.value } }))
-                  }
-                  rows={9}
-                  className="w-full mt-2 p-3 bg-[var(--bg-primary)] border border-[var(--border)] font-mono text-[13px] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
-                />
-                <div className="flex flex-wrap items-center gap-5 mt-3">
-                  <button
-                    type="button"
-                    className="btn-editorial"
-                    disabled={msgDraft === undefined}
-                    onClick={() => saveMessage(item.slug)}
-                  >
-                    Simpan pesan
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-editorial"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(msgDraft ?? (wa.wa_message || wa.message));
-                    }}
-                  >
-                    Salin pesan
-                  </button>
-                  {(wa.wa_message || msgDraft !== undefined) && (
-                    <button
-                      type="button"
-                      className="btn-editorial"
-                      onClick={async () => {
-                        try {
-                          await saveMessage(item.slug, "");
-                        } catch {
-                          /* notice already set in saveMessage */
-                        }
-                      }}
-                    >
-                      Pesan standar
-                    </button>
-                  )}
-                  {wa.phone &&
-                    (wa.status !== "sent" && wa.status !== "sending" ? (
-                      <button type="button" className="btn-editorial" onClick={() => mark(item.slug, "mark-sent")}>
-                        Tandai terkirim
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn-editorial inline-flex items-center gap-1.5"
-                        onClick={() => mark(item.slug, "reset")}
-                      >
-                        <RotateCcw size={12} /> Reset status
-                      </button>
-                    ))}
-                </div>
-              </details>
-            )}
-          </div>
-        )}
-
-        {isConfirming && (
-          <div className="border-t border-red-600/20 bg-red-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="font-body text-sm leading-snug text-red-800">
-              Hapus <strong className="font-semibold">{item.name}</strong>? Statistik dan personalisasinya ikut
-              terhapus.
-            </p>
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleDelete(item)}
-                disabled={isDeleting}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-body bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-60"
-              >
-                {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                {isDeleting ? "Menghapus..." : "Ya, hapus"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDeleteSlug(null)}
-                disabled={isDeleting}
-                className="text-xs font-body text-red-800/70 hover:text-red-900 transition-colors disabled:opacity-50"
-              >
-                Batal
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    );
   };
 
   const filterRow = (label: string, chips: ReactNode) => (
@@ -1314,7 +898,35 @@ export function GuestLinkGenerator() {
                     )}
                     {!isCollapsed && (
                       <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border)] bg-[var(--bg-elevated,#ffffff)]">
-                        {group.items.map((item) => renderRow(item))}
+                        {group.items.map((item) => (
+                          <GuestRow
+                            key={item.id}
+                            item={item}
+                            viewStats={viewStats}
+                            waBySlug={waBySlug}
+                            expandedSlug={expandedSlug}
+                            savingSlug={savingSlug}
+                            confirmDeleteSlug={confirmDeleteSlug}
+                            deletingSlug={deletingSlug}
+                            edits={edits}
+                            draft={draft}
+                            setExpandedSlug={setExpandedSlug}
+                            setConfirmDeleteSlug={setConfirmDeleteSlug}
+                            setDraft={setDraft}
+                            setEdits={setEdits}
+                            handleCopySingle={handleCopySingle}
+                            handleSavePersonalize={handleSavePersonalize}
+                            handleDelete={handleDelete}
+                            toggleSelected={toggleSelected}
+                            selected={selected}
+                            savePhone={savePhone}
+                            saveMessage={saveMessage}
+                            mark={mark}
+                            openWhatsApp={openWhatsApp}
+                            copiedId={copiedId}
+                            facetsOf={facetsOf}
+                          />
+                        ))}
                       </div>
                     )}
                   </section>
